@@ -1,0 +1,28 @@
+rules:
+  - id: laravel-sql-mentah-interpolasi
+    languages: [php]
+    severity: ERROR
+    message: Hindari query SQL dengan interpolasi variabel. Gunakan parameter binding.
+    patterns:
+      - pattern-either:
+          - pattern: DB::select($Q, ...)
+          - pattern: DB::statement($Q, ...)
+          - pattern: DB::insert($Q, ...)
+          - pattern: DB::update($Q, ...)
+          - pattern: DB::delete($Q, ...)
+      - metavariable-pattern:
+          metavariable: $Q
+          patterns:
+            - pattern-regex: '\{\$|\.\s*\$\w|\$\w[^"]*\s*\.'
+
+  - id: blade-output-mentah-tanpa-escape
+    languages: [generic]
+    severity: ERROR
+    message: Hindari output Blade tanpa escape. Gunakan e() untuk mengamankan output.
+    paths:
+      include:
+        - '*.blade.php'
+    patterns:
+      - pattern-either:
+          - pattern-regex: '\{!!\s*\$'
+          - pattern-regex: '\{!!\s*nl2br\(\s*\$'
